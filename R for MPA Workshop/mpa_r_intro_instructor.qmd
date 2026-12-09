@@ -1,0 +1,418 @@
+---
+title: "MPA R Workshop"
+author: "BYU Library"
+format: html
+editor: visual
+editor_options: 
+  chunk_output_type: console
+---
+
+# Basics of R
+
+## Navigating this File
+
+This file includes instructions as well as code blocks. The instructions are intended as you have practice time to work on your own. Click the run button (green triangle) beside one `{r}` code block at a time, following along with the instructor. Look at the code output before moving on and check for any error messages.
+
+A `#` line is a note for humans; R does not run it. Sometimes you may need to add or remove a `#` before running code. During practice, use the hints and write your own code in the blank code blocks.
+
+## What is R?
+
+R is a programming language that can perform basic math to more complex data-analysis tasks.
+
+## Key Concepts
+
+For this workshop, we will focus on three general types of data: *numbers*, *characters*, and *variables*.
+
+```{r}
+# Numbers
+6
+20.5
+13 + 30
+
+# Characters
+"waffles"
+"Brigham Young University"
+
+# Variables
+my_favorite_number <- 6
+road_trip_snack <- "waffles"
+
+# Try it: replace 6 and "waffles" above with your own choices, then run again.
+my_favorite_number
+road_trip_snack 
+```
+
+These types of data can be used with operators.
+
+The **comparison operator** (`==`) returns either `TRUE` or `FALSE`.
+
+```{r}
+5 == 5 
+"waffles" == "tacos"
+```
+
+Other comparison operators allow you to ask:
+
+- `!=` if two values are NOT equal
+- `>` and `<` if one value is greater or less than
+- `>=` and `<=` if one value is greater than or equal or less than or equal
+
+The **assignment operator** (`<-` or `=`) stores information in variables or data frames. It means "gets saved as."
+
+```{r}
+books <- c("Harry Potter", "The Hiding Place", "Man's Search for Meaning", "To Kill a Mockingbird", "Les Miserables", "7 Habits of Highly Effective People")
+```
+
+The **pipe operator** (`|>`) passes the result on its left to the function on its right. Read a chain from top to bottom as “start with this data, *then* do this step, *then* do the next step.” In the example below, R starts with `books` then shows the first three rows with `head()`. Each step uses the result of the step before it.
+
+```{r}
+books |> head(3)
+```
+
+R uses **functions** to manipulate and analyze data. Functions use parentheses:
+
+```{r}
+# Prints text in quotes 
+print("Hello, data explorer!")  
+
+# Takes the square root of a number 
+sqrt(36)
+```
+
+**Libraries**, or **packages**, are toolboxes of functions written by other people. `tidyverse` includes `dplyr` for working with tables and `ggplot2` for plotting. Install it once if needed; load it with library each time you start R.
+
+```{r}
+# Run once in the R console only if tidyverse is not installed: 
+install.packages("tidyverse") 
+library(tidyverse)
+```
+
+## 2 Nice-to-Know Keyboard Shortcuts
+
+[**1. Insert Assignment Operator (\`\<-\`)**]{.underline} Windows: **`Alt` + `-`** Mac: **`Option` + `-`**
+
+[**2. Run Selected Line(s)**]{.underline} Windows: **`Ctrl` + `Enter`** Mac: **`Cmd` + `Return`**
+
+# Using Data
+
+First, make sure you know where R will pull data from and save data to—known as your **working directory**. By default, your working directory should be wherever your quarto file is saved.
+
+```{r}
+getwd()
+
+# if you need to change your working directory, enter the folder path in the following code and uncomment.  Make sure to use / (forward slash) instead of \ (back slash)
+
+# setwd("[insert file path]")
+```
+
+Download the data file to where your working directory is set. Now we will open it in R by creating a data frame object to hold the data. A **data frame** is a table or spreadsheet. Each row is an observation, and each column is a variable. In this workshop, each row is an individual, with columns of variables such as age, sex, race, education, family income, and commute time. This data comes from the American Community Survey in 2024, courtesy of IPUMS USA, University of Minnesota, www.ipums.org.
+
+```{r}
+acs2024 <- read_csv("acs2024_utah.csv")
+```
+
+## Processing the Data
+
+During this workshop, we will use these common `dplyr` functions:
+
+- `select()` keeps chosen columns
+- `filter()` keeps rows that meet a condition
+- `mutate()` creates or changes columns
+- `arrange()` sorts rows
+
+### Selecting columns
+
+Use select to view only certain columns of your data. (Hint: Select and Column both contain the letter **C**.)
+
+Start with the data, *then* choose columns with `select()`.
+
+Remember: read `|>` as “then”.
+
+```{r}
+acs2024 |>
+  select(
+    SEX,
+    AGE,
+    EDUC,
+  )
+```
+
+### Filtering rows
+
+Use filter to see rows that match a certain criteria. (Hint: Filter and Row both contain the letter **R**.)
+
+Let's find individuals with at least a high school education:
+
+```{r}
+acs2024 |>
+  filter(EDUC >= 6 & EDUC != 99) |>
+  select(EDUC, SEX, AGE)
+```
+
+### Creating columns
+
+`mutate()` creates a new column. This is helpful for computing new columns or recoding categorical variables.
+
+Let's recode the race variable to create a non-white race variable:
+
+```{r}
+acs2024 |>
+  mutate(nonwhite = if_else(RACE == 1, FALSE, TRUE)) |>
+  select(RACE, nonwhite)
+```
+
+The example above creates a new temporary dataframe. To save the new column for later, assign the result back to a data frame. You can overwrite with the same name, or save to a new name.
+
+```{r}
+acs2024_race <- acs2024 |>
+  mutate(nonwhite = if_else(RACE == 1, FALSE, TRUE))
+```
+
+### Sorting rows
+
+`arrange()` to organize rows. By default it is ascending from lowest to highest.
+
+```{r}
+acs2024 |>
+  arrange(desc(FTOTINC)) |>
+  select(RACE, FTOTINC) |>
+  head(10)
+
+# Filter by available income data
+acs2024_income <- acs2024 |>
+  filter(FTOTINC != 9999999)
+
+acs2024_income |>
+  arrange(desc(FTOTINC)) |>
+  select(RACE, FTOTINC) |>
+  head(10)
+```
+
+## Practice Processing Data
+
+Look at the examples above for help filling in your answers below!
+
+**Filtering:** Choose a county in Utah, how many people have at least a high school level education?
+
+Hint: Find the code for Utah counties here: <https://usa.ipums.org/usa-action/variables/COUNTYFIP#codes_section>
+
+```{r}
+# Filter for a county in Utah and the education level, then select the columns you want to view and look at the number of rows in the table.
+
+#ANSWER
+acs2024 |>
+  filter(COUNTYFIP == 049 & EDUC>=6) |>
+  select(COUNTYFIP, EDUC)
+```
+
+**Mutating:** Recode the EMPSTAT variable to find how many people are not in the labor force.
+
+Hint: The code for not in the labor for for EMPSTAT is 3.
+
+```{r}
+# Use mutate to create a new variable for not in the labor force.  Then use filter and select to check your work and find the number in the sample that are not in the labor force.
+
+#ANSWER
+acs2024 |>
+  mutate(not_labor_force = if_else(EMPSTAT == 3, TRUE, FALSE)) |>
+  filter(not_labor_force == TRUE) |>
+  select(EMPSTAT, not_labor_force, SEX)
+```
+
+**Sorting:** What is the longest commute time in the sample?
+
+Hint: TRANTIME represents the number of minutes it usually takes the respondent to get from home to work.
+
+```{r}
+# Use the arrange function to sort TRANTIME in descending order. Then use select to view the columns you want to see.
+
+#ANSWER
+acs2024 |>
+  arrange(desc(TRANTIME)) |>
+  select(STATEFIP, TRANTIME) |>
+  head()
+```
+
+## Analyzing and Visualizing Data
+
+- `group_by()` creates groups for a later calculation
+- `summarise()` calculates a summary for each group
+- `ggplot()`has options for creating many types of charts and graphs
+
+### Grouping and summarizing
+
+`group_by()` makes groups and `summarise()` performs statistical aggregation for a given set or group of data.
+
+Let's group the data by race and then find the average total family income by group.
+
+```{r}
+# Group the data by race 
+grouped_acs_race <- acs2024_income |>    
+  group_by(RACE)  
+
+# Summarize the grouped data into averages 
+summary_acs_race_income <- grouped_acs_race |>    
+  summarise(     
+    average_income = mean(FTOTINC),     
+    median_income = median(FTOTINC),     
+    county_count = n_distinct(COUNTYFIP),     
+    sample_size = n()   
+    )  
+
+summary_acs_race_income |> head(10)  
+
+# Or combine both functions 
+acs2024_income |>   
+  group_by(RACE) |>   
+  summarise(     
+    average_income = mean(FTOTINC),     
+    median_income = median(FTOTINC),     
+    county_count = n_distinct(COUNTYFIP),     
+    sample_size = n(),     
+    .groups = "drop"   
+    )
+```
+
+### Plots
+
+Data visualizations help us see patterns.
+
+Let's try a histogram to see the distribution of total family income in Utah County. Hint: In ggplot code, `+` adds a piece to the plot; `|>` still means “then.”
+
+```{r}
+acs2024_income |>   
+  filter(COUNTYFIP == 049) |>     
+  ggplot(aes(x = FTOTINC)) +     
+  geom_histogram(binwidth = 50000, fill = "mediumpurple", color = "black") +     
+  labs(       
+    title = "Test",       
+    x = "Annual Family Income",       
+    y = "Number of Utah County Residents"     
+    ) +   
+  theme_minimal()
+```
+
+Now let's look at how age and total family income in Utah County are related using a scatterplot.
+
+```{r}
+acs2024_income |>   
+  filter(COUNTYFIP == 049 & AGE >= 18) |>     
+  ggplot(aes(x = AGE, y = FTOTINC)) +     
+  geom_point(color = "darkolivegreen4", size = 2.5) +     
+  geom_smooth(method = "lm") +     
+  labs(       
+    title = "Test",       
+    x = "Age",       
+    y = "Annual Family Income"     
+    ) +   
+  theme_minimal()
+```
+
+## Practice Analysis and Visualization
+
+Use the examples above to help answer the following questions.
+
+**Summarizing:** What is the average commute time for men compared to women?
+
+Hint: For the SEX variable, 1 represents Male, 2 represents Female, 9 is missing or blank data
+
+```{r}
+# Group by SEX. Then use summarise to find the mean of TRANTIME.
+
+#ANSWER
+acs2024 |>   
+  group_by(SEX) |>   
+    summarise(     
+      average_commute = mean(TRANTIME),     
+      .groups = "drop"   
+    )
+```
+
+Bonus: Find the median commute time as well and compare with the mean. Can you find something in the data that helps explain the difference between the mean and median?
+
+```{r}
+#ANSWER
+acs2024 |>   
+  group_by(SEX) |>   
+      summarise(     
+        average_commute = mean(TRANTIME),     
+        median_commute = median(TRANTIME),
+        min_commute = min(TRANTIME),
+        max_commute = max(TRANTIME),     
+        .groups = "drop"   
+      )
+
+#try filtering by age, then filter out those outside the labor force as well
+acs2024 |>   
+  group_by(SEX) |> 
+  filter(AGE >= 18 & EMPSTAT != 3) |> 
+  summarise(     
+    average_commute = mean(TRANTIME),     
+    median_commute = median(TRANTIME),
+    min_commute = min(TRANTIME),
+    max_commute = max(TRANTIME),     
+    .groups = "drop"   
+  )
+```
+
+**Plotting:** What does the distribution of commute time look like?
+
+```{r}
+#Create a histogram for TRANTIME. What binwidth makes sense for this variable?
+
+#ANSWER
+acs2024 |>      
+  ggplot(aes(x = TRANTIME)) +        
+  geom_histogram(binwidth = 10, fill = "lightblue", color = "black") +        
+  labs(            
+    title = "Most commutes are under an hour",            
+    x = "Commute Time in Minutes",            
+    y = "Number of Utah Residents"          
+    ) +      
+  theme_minimal()
+```
+
+Bonus: Choose a county in Utah, how does commute time vary with family income?
+
+Hint: Use the acs2024_income dataframe we created earlier.
+
+Hint: You can look up county codes here: <https://usa.ipums.org/usa-action/variables/COUNTYFIP#codes_section>
+
+```{r}
+#Filter the data by the county you want. Then create a scatterplot with TRANTIME and FTOTINC
+
+#ANSWER
+acs2024_income |>      
+  filter(COUNTYFIP == 049 & AGE >= 18 & EMPSTAT!=3) |>        
+  ggplot(aes(x = TRANTIME, y = FTOTINC)) +        
+  geom_point(color = "brown", size = 2.5) +        
+  geom_smooth(method = "lm") +        
+  labs(            
+    title = "A Longer Commute Doesn't Mean More Money",            
+    x = "Commute Time in Mintues",            
+    y = "Annual Family Income"          
+    ) +      
+  theme_minimal()
+```
+
+## Saving Data
+
+Make sure you save your hard work! Save your `.qmd` file to keep your code. Save your R workspace to save temporary data frames.
+
+Use `write_csv()` to export your data frames or summarization tables as a CSV (which opens in Excel). This makes sure your data and findings are preserved. This also allows you to use the data outside R. The CSV is saved in your current working directory folder.
+
+```{r}
+write_csv(acs2024_income, "acs2024_income.csv")
+```
+
+## Practice on Your Own!
+
+### Combining functions to answer new questions
+
+As you may have noticed above, you can combine `filter()`, `select()`, `mutate()`, `group_by()`, and `summarise()` to answer more specific questions. For example, find the average family income for individuals with a college degree, grouped by employment status. What other questions do you think you could answer with this data and these functions? How could this help you understand the community you are serving?
+
+```{r}
+#Try answering your own questions here
+
+
+```
