@@ -44,19 +44,6 @@ road_trip_snack
 
 These types of data can be used with operators.
 
-The **comparison operator** (`==`) returns either `TRUE` or `FALSE`.
-
-```{r}
-5 == 5 
-"waffles" == "tacos"
-```
-
-Other comparison operators allow you to ask:
-
-- `!=` if two values are NOT equal
-- `>` and `<` if one value is greater or less than
-- `>=` and `<=` if one value is greater than or equal or less than or equal
-
 The **assignment operator** (`<-` or `=`) stores information in variables or data frames. It means "gets saved as."
 
 ```{r}
@@ -68,6 +55,19 @@ The **pipe operator** (`|>`) passes the result on its left to the function on it
 ```{r}
 books |> head(3)
 ```
+
+The **comparison operator** (`==`) returns either `TRUE` or `FALSE`.
+
+```{r}
+5 == 5  
+"waffles" == "tacos"
+```
+
+Other comparison operators allow you to ask:
+
+- `!=` if two values are NOT equal
+- `>` and `<` if one value is greater or less than
+- `>=` and `<=` if one value is greater than or equal or less than or equal
 
 R uses **functions** to manipulate and analyze data. Functions use parentheses:
 
