@@ -1,0 +1,5 @@
+This document is to show how AI was used in the creation of the content for the workshops. 
+Using ideas and concepts that we had created, AI was used to write code to help us to put together the dataset that we wanted for the workshops. It helped us to pull from census and Google Trends data to create the main dataset used throughout the workshops, as well as create and edit some smaller helper datasets used to assist learners with specific concepts.
+AI was used to help brainstorm and create challenges based on the dataset that was created, with some of these becoming practice problems. It was also used to ensure that instructor and student files had the same content and assisted in the editing and organization of content that the instructors had thought important to teach.
+AI Accountability Data Workshops
+
